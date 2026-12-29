@@ -35,7 +35,7 @@ Add your architecture diagram here:
 7. Kubernetes runs the application pod and exposes it through a LoadBalancer Service.
 8. The application connects to the MySQL database hosted on Amazon RDS.
 
-A separate EC2 instance was provisioned for SonarQube, and network connectivity from the Jenkins environment was configured using AWS VPC peering and routing. **A SonarQube code analysis has not yet been executed**, so this README does not claim a completed analysis or quality-gate result.
+A separate EC2 instance hosts SonarQube. Network connectivity from the Jenkins environment was configured using AWS VPC peering and routing. SonarQube code analysis was successfully completed for the `project2` project, and the Quality Gate passed.
 
 ## Environment Setup
 
@@ -94,10 +94,10 @@ mvn clean package -DskipTests
 
 A dedicated EC2 instance was used to host SonarQube. Jenkins runs on a separate EC2 instance. VPC peering and the required route were configured to allow network connectivity between these environments.
 
-**Current status:** SonarQube server setup and connectivity were configured, but a project code analysis has not yet been run. Therefore, no SonarQube analysis result or quality-gate status is being claimed.
+**Analysis status: COMPLETED — Quality Gate: PASSED.** SonarQube successfully processed the analysis report for the `project2` project. The dashboard reported 1 bug, 0 vulnerabilities, 0 security hotspots, 3 code smells, 20 minutes of technical debt, 0.0% test coverage (54 lines to cover), and 0.0% duplicated lines (237 lines of code). The analysis reported 0 duplicated blocks. Reliability, Security, Security Review, and Maintainability ratings were A. A passed Quality Gate means the configured gate conditions were met; it does not mean that the code has no issues.
 
-<!-- Add screenshot: SonarQube server dashboard / connectivity verification -->
-<!-- Suggested image path: docs/images/sonarqube-server.png -->
+<!-- Add screenshots: SonarQube project overview and Quality Gate Passed -->
+<!-- Suggested image paths: docs/images/sonarqube-dashboard.png and docs/images/sonarqube-quality-gate.png -->
 
 ## Docker Image Build and Push
 
@@ -207,7 +207,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 | GitHub | Source code management |
 | Jenkins | CI/CD automation |
 | Maven | Application build and packaging |
-| SonarQube | Code-quality server configured; analysis pending |
+| SonarQube | Static code analysis; Quality Gate passed |
 | Docker | Application containerization |
 | Docker Hub | Container image registry |
 | Kubernetes | Container deployment and service exposure |
@@ -220,7 +220,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 - Jenkins installation and pipeline configuration
 - GitHub source-code integration
 - Maven build automation
-- SonarQube server setup and network connectivity (code analysis pending)
+- SonarQube static code analysis and Quality Gate verification
 - Docker image creation and registry operations
 - Kubernetes Deployments and Services
 - Amazon EKS cluster access and application deployment
@@ -235,7 +235,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 
 **Challenge:** Jenkins and SonarQube were deployed in separate VPC network environments, and the required network route was missing.
 
-**Resolution:** Used AWS network diagnostics to identify the missing route, added the route through the VPC peering connection, and tested connectivity from the Jenkins environment. SonarQube code analysis itself has not yet been executed.
+**Resolution:** Used AWS network diagnostics to identify the missing route, added the route through the VPC peering connection, and tested connectivity from the Jenkins environment. After connectivity was established, SonarQube successfully processed the `project2` analysis report and the Quality Gate passed.
 
 ### 2. Application-to-RDS connectivity
 
@@ -251,7 +251,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 
 ## Project Outcome
 
-This project brings together a Spring Boot API, a successful Jenkins build-and-deployment pipeline, Docker image publishing, Amazon EKS, and Amazon RDS. A separate SonarQube server was provisioned and network connectivity was configured; running code analysis remains a future improvement. The project provided practical experience with AWS infrastructure, CI/CD, containerization, Kubernetes, cloud networking, and troubleshooting.
+This project brings together a Spring Boot API, a successful Jenkins build-and-deployment pipeline, Docker image publishing, Amazon EKS, and Amazon RDS. A separate SonarQube server was provisioned, network connectivity was configured, and code analysis for `project2` was successfully completed with a passing Quality Gate. The analysis also identified a small number of issues to review, providing opportunities for future code-quality improvements. The project provided practical experience with AWS infrastructure, CI/CD, containerization, Kubernetes, cloud networking, and troubleshooting.
 
 ## Repository Structure
 
