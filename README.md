@@ -1,95 +1,287 @@
-# Products API – AWS DevOps Project
+# Products API – End-to-End DevOps Project on AWS
 
-This repository contains the selected application and deployment files for the Products API project, along with project documentation.
+An end-to-end DevOps project demonstrating how a Spring Boot REST API can be built, containerized, and deployed to Amazon EKS using a Jenkins CI/CD workflow, with Amazon RDS MySQL for persistent storage.
 
-The original application source repository is [01_products_api](https://github.com/Vinayak202003/01_products_api). This repository is the companion project/portfolio repository.
+**Application source:** [01_products_api](https://github.com/Vinayak202003/01_products_api)  
+**Project documentation and deployment files:** [Products-Api](https://github.com/Vinayak202003/Products-Api)
 
-## Project summary
+---
 
-A Java 17 and Spring Boot REST API that exposes product and product-category resources through Spring Data REST. The application uses MySQL for persistence and is packaged with Maven, containerized with Docker, and deployed to Kubernetes on Amazon EKS.
+## Project Objective
 
-## Technology stack
+To implement a practical CI/CD workflow for a Java-based Products REST API. The project brings together source control, automated Maven builds, code-quality tooling, Docker image management, Kubernetes deployment, and a managed MySQL database on AWS.
 
-- Java 17
-- Spring Boot 3.3.4
-- Maven
-- Spring Data JPA and Spring Data REST
-- MySQL / Amazon RDS
-- Jenkins
-- SonarQube (code quality analysis in the CI/CD workflow)
-- Docker and Docker Hub
-- Kubernetes on Amazon EKS
-- AWS EC2, VPC, VPC Peering, and RDS
+The application is deployed as a container on Amazon EKS and connects to Amazon RDS for database operations.
 
-## Repository layout
+## Architecture
 
-- `application/` – Maven build file, Spring Boot configuration, and application entry point
-- `ci-cd/` – Jenkins pipeline and Dockerfile
-- `kubernetes/` – Kubernetes Deployment and LoadBalancer Service manifests
-- `docs/` – architecture, setup, pipeline, deployment, and troubleshooting notes
+<!--
+Add your architecture diagram here:
+1. Save the image as docs/images/project-architecture.png
+2. Uncomment the next line after uploading it to GitHub.
+![Project architecture](docs/images/project-architecture.png)
+-->
 
-## API routes
+*Architecture diagram to be added.*
 
-The Spring Data REST base path is `/api`. The main collection routes used in the project are:
+## Workflow Explanation
+
+1. Developer pushes application changes to GitHub.
+2. Jenkins checks out the source code.
+3. Maven builds the Spring Boot application and generates the JAR package.
+4. Docker builds a container image from the application.
+5. Jenkins authenticates to Docker Hub using stored Jenkins credentials and pushes the image.
+6. Jenkins applies the Kubernetes manifest to the Amazon EKS cluster.
+7. Kubernetes runs the application pod and exposes it through a LoadBalancer Service.
+8. The application connects to the MySQL database hosted on Amazon RDS.
+
+SonarQube is used in the project for code-quality analysis. Its connectivity from the Jenkins environment was configured using AWS VPC peering and routing.
+
+## Environment Setup
+
+| Component | Project usage |
+|---|---|
+| Cloud platform | Amazon Web Services (AWS) |
+| AWS region | Asia Pacific (Mumbai) – `ap-south-1` |
+| Operating system | Ubuntu Linux on EC2 |
+| Source control | Git and GitHub |
+| CI/CD automation | Jenkins |
+| Build tool | Apache Maven |
+| Programming language | Java 17 |
+| Application framework | Spring Boot |
+| Code quality | SonarQube |
+| Containerization | Docker |
+| Image registry | Docker Hub |
+| Container orchestration | Kubernetes |
+| Managed Kubernetes | Amazon EKS |
+| Database | MySQL on Amazon RDS |
+
+## Jenkins Setup and Configuration
+
+Jenkins is hosted on an Ubuntu EC2 instance and is used to automate the application delivery workflow.
+
+<!-- Add screenshot: Jenkins dashboard / installation -->
+<!-- Suggested image path: docs/images/jenkins-dashboard.png -->
+
+## GitHub Integration
+
+Jenkins is configured to retrieve the application source from the GitHub repository:
+
+[`Vinayak202003/01_products_api`](https://github.com/Vinayak202003/01_products_api)
+
+<!-- Add screenshot: Jenkins source checkout / GitHub repository -->
+<!-- Suggested image path: docs/images/github-integration.png -->
+
+## Maven Build
+
+Maven is used to compile and package the Spring Boot application. The project uses Java 17 and produces the executable artifact:
+
+```text
+target/products_api.jar
+```
+
+Build command:
+
+```bash
+mvn clean package -DskipTests
+```
+
+<!-- Add screenshot: successful Maven build in Jenkins -->
+<!-- Suggested image path: docs/images/maven-build.png -->
+
+## SonarQube Integration
+
+SonarQube is included in the project for static code-quality analysis. Jenkins uses stored credentials for secure authentication rather than keeping the token in source code.
+
+Jenkins and the SonarQube server are hosted in separate network environments. VPC peering and the required route were configured to enable communication between them.
+
+<!-- Add screenshot: SonarQube project dashboard / analysis result -->
+<!-- Suggested image path: docs/images/sonarqube-analysis.png -->
+
+## Docker Image Build and Push
+
+The application is packaged into a Docker image and pushed to Docker Hub.
+
+Image used in the project:
+
+```text
+vhvinayak/project2:latest
+```
+
+The Dockerfile uses Eclipse Temurin Java 17, copies the generated JAR into the image, and starts the Spring Boot application on port 8080.
+
+<!-- Add screenshot: Docker image build and Docker Hub repository -->
+<!-- Suggested image path: docs/images/docker-image.png -->
+
+## Amazon EKS Deployment
+
+The application is deployed to the Amazon EKS cluster:
+
+```text
+Cluster: vinayak-cluster4
+Deployment: productsapideployment
+Container: productscontainer
+Container port: 8080
+Service: productssvc
+Service type: LoadBalancer
+```
+
+Kubernetes applies the Deployment and Service resources from the manifest in [kubernetes/Deployment.yml](kubernetes/Deployment.yml).
+
+Useful commands:
+
+```bash
+kubectl get nodes
+kubectl get deployments
+kubectl get pods
+kubectl get services
+kubectl describe deployment productsapideployment
+```
+
+The Kubernetes Service exposes port 80 and forwards traffic to application port 8080.
+
+<!-- Add screenshot: EKS nodes, running pods and LoadBalancer Service -->
+<!-- Suggested image path: docs/images/eks-deployment.png -->
+
+## Amazon RDS – MySQL Database
+
+Amazon RDS for MySQL is used as the application's managed relational database.
+
+The application receives database configuration through environment variables. The database password is supplied through a Kubernetes Secret and is not stored in this repository.
+
+| Variable | Purpose |
+|---|---|
+| `DB_URL` | JDBC connection URL |
+| `DB_USERNAME` | Database username |
+| `DB_PASSWORD` | Database password |
+
+The application uses the `products_db` database and connects to MySQL on port 3306.
+
+<!-- Add screenshot: RDS database instance details (hide endpoint/account details) -->
+<!-- Suggested image path: docs/images/rds-instance.png -->
+
+## API Validation
+
+The Spring Data REST base path is `/api`. The main API collections used for validation are:
 
 - `/api/products`
 - `/api/product-category`
 
-Use the external address assigned to the Kubernetes LoadBalancer Service, followed by the route. For example:
+Example request URLs:
 
 ```text
 http://<LOAD_BALANCER_DNS>/api/products
 http://<LOAD_BALANCER_DNS>/api/product-category
 ```
 
-## Configuration and secrets
+Replace `<LOAD_BALANCER_DNS>` with the address assigned to the Kubernetes LoadBalancer Service.
 
-Database connection settings are supplied through environment variables:
+<!-- Add screenshot: API response in browser or Postman -->
+<!-- Suggested image path: docs/images/api-response.png -->
 
-- `DB_URL` – JDBC connection URL
-- `DB_USERNAME` – database username
-- `DB_PASSWORD` – database password
+## CI/CD Pipeline Stages
 
-Do not commit database passwords, Jenkins credentials, SonarQube tokens, AWS access keys, kubeconfig files, or other secrets. Configure secrets in Jenkins Credentials and Kubernetes Secrets instead.
+The Jenkins pipeline file in this repository contains the following delivery stages:
 
-## Build locally
+| Stage | Purpose |
+|---|---|
+| Git Clone | Checks out the application source from GitHub |
+| Maven Build | Builds the Spring Boot application |
+| Build Image | Creates the Docker image |
+| Docker Image Push | Pushes the image to Docker Hub using Jenkins credentials |
+| Deploying in Kubernetes | Applies the Kubernetes deployment manifest |
 
-Requirements: JDK 17 and Maven.
+<!-- Add screenshot: Jenkins pipeline stage view showing the actual completed run -->
+<!-- Suggested image path: docs/images/jenkins-pipeline-success.png -->
 
-```bash
-mvn clean package -DskipTests
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| AWS EC2 | Hosts Jenkins and supporting services |
+| AWS VPC and VPC Peering | Network connectivity between project components |
+| Amazon EKS | Managed Kubernetes cluster |
+| Amazon RDS for MySQL | Persistent application database |
+| Ubuntu Linux | Server operating system |
+| GitHub | Source code management |
+| Jenkins | CI/CD automation |
+| Maven | Application build and packaging |
+| SonarQube | Static code-quality analysis |
+| Docker | Application containerization |
+| Docker Hub | Container image registry |
+| Kubernetes | Container deployment and service exposure |
+| Java 17 / Spring Boot | Application runtime and framework |
+
+## Skills Demonstrated
+
+- AWS EC2 and cloud infrastructure setup
+- VPC networking and VPC peering
+- Jenkins installation and pipeline configuration
+- GitHub source-code integration
+- Maven build automation
+- SonarQube integration and connectivity
+- Docker image creation and registry operations
+- Kubernetes Deployments and Services
+- Amazon EKS cluster access and application deployment
+- Amazon RDS and MySQL connectivity
+- Kubernetes Secret-based configuration
+- Linux administration and troubleshooting
+- CI/CD workflow implementation
+
+## Challenges Faced and Troubleshooting
+
+### 1. Jenkins-to-SonarQube connectivity
+
+**Challenge:** Jenkins and SonarQube were deployed in separate VPC network environments, and the required network route was missing.
+
+**Resolution:** Used AWS network diagnostics to identify the missing route, added the route through the VPC peering connection, and tested connectivity from the Jenkins environment.
+
+### 2. Application-to-RDS connectivity
+
+**Challenge:** The application running in EKS needed network access to the RDS MySQL database.
+
+**Resolution:** Reviewed the VPC connectivity and security-group rules, then tested database connectivity from the Kubernetes environment.
+
+### 3. Secure database configuration
+
+**Challenge:** Database credentials must not be exposed in source code or public GitHub files.
+
+**Resolution:** Configured the database password through a Kubernetes Secret and referenced it as an environment variable in the application deployment.
+
+## Project Outcome
+
+This project brings together a Spring Boot API, Jenkins-based build and deployment automation, Docker image publishing, Amazon EKS, and Amazon RDS. It provided practical experience with AWS infrastructure, CI/CD, containerization, Kubernetes, cloud networking, and troubleshooting.
+
+## Repository Structure
+
+```text
+Products-Api/
+├── application/
+│   ├── pom.xml
+│   └── src/
+│       └── main/
+│           ├── java/
+│           └── resources/
+│               └── application.properties
+├── ci-cd/
+│   ├── Dockerfile
+│   └── Jenkinsfile
+├── kubernetes/
+│   └── Deployment.yml
+├── docs/
+│   └── PROJECT-NOTES.md
+├── .gitignore
+└── README.md
 ```
 
-The Maven build produces `target/products_api.jar`, which is used by the Dockerfile.
+## Security Notes
 
-## Container build
+- Never commit passwords, API tokens, AWS access keys, private keys, or kubeconfig files.
+- Keep Jenkins credentials in the Jenkins Credentials store.
+- Store Kubernetes application secrets in Kubernetes Secrets.
+- Hide AWS account IDs, private IP addresses, database endpoints, and other sensitive infrastructure details in screenshots before publishing them.
 
-From the application project root (where the generated JAR is present):
+---
 
-```bash
-docker build -t <DOCKERHUB_USERNAME>/products-api:latest .
-docker push <DOCKERHUB_USERNAME>/products-api:latest
-```
-
-Update the image reference in the Kubernetes manifest to match the image you publish.
-
-## Deployment
-
-Apply the manifest to a configured Kubernetes cluster:
-
-```bash
-kubectl apply -f kubernetes/Deployment.yml
-kubectl get deployments
-kubectl get pods
-kubectl get services
-```
-
-The Service is configured as type `LoadBalancer` and forwards external port 80 to container port 8080.
-
-## Documentation
-
-Project-specific implementation and operational notes will be added under [docs/](docs/).
-
-## Important note
-
-The copied files are a curated project snapshot. The original application repository remains the source of truth for application development. Review environment-specific values before deploying to another AWS account or cluster.
+**Project repository:** [Products-Api](https://github.com/Vinayak202003/Products-Api)  
+**Application source:** [01_products_api](https://github.com/Vinayak202003/01_products_api)
