@@ -35,7 +35,7 @@ Add your architecture diagram here:
 7. Kubernetes runs the application pod and exposes it through a LoadBalancer Service.
 8. The application connects to the MySQL database hosted on Amazon RDS.
 
-SonarQube is used in the project for code-quality analysis. Its connectivity from the Jenkins environment was configured using AWS VPC peering and routing.
+A separate EC2 instance was provisioned for SonarQube, and network connectivity from the Jenkins environment was configured using AWS VPC peering and routing. **A SonarQube code analysis has not yet been executed**, so this README does not claim a completed analysis or quality-gate result.
 
 ## Environment Setup
 
@@ -43,6 +43,7 @@ SonarQube is used in the project for code-quality analysis. Its connectivity fro
 |---|---|
 | Cloud platform | Amazon Web Services (AWS) |
 | AWS region | Asia Pacific (Mumbai) – `ap-south-1` |
+| EC2 instances | Separate instances for Jenkins, SonarQube, and the EKS host |
 | Operating system | Ubuntu Linux on EC2 |
 | Source control | Git and GitHub |
 | CI/CD automation | Jenkins |
@@ -89,14 +90,14 @@ mvn clean package -DskipTests
 <!-- Add screenshot: successful Maven build in Jenkins -->
 <!-- Suggested image path: docs/images/maven-build.png -->
 
-## SonarQube Integration
+## SonarQube Server Setup and Connectivity
 
-SonarQube is included in the project for static code-quality analysis. Jenkins uses stored credentials for secure authentication rather than keeping the token in source code.
+A dedicated EC2 instance was used to host SonarQube. Jenkins runs on a separate EC2 instance. VPC peering and the required route were configured to allow network connectivity between these environments.
 
-Jenkins and the SonarQube server are hosted in separate network environments. VPC peering and the required route were configured to enable communication between them.
+**Current status:** SonarQube server setup and connectivity were configured, but a project code analysis has not yet been run. Therefore, no SonarQube analysis result or quality-gate status is being claimed.
 
-<!-- Add screenshot: SonarQube project dashboard / analysis result -->
-<!-- Suggested image path: docs/images/sonarqube-analysis.png -->
+<!-- Add screenshot: SonarQube server dashboard / connectivity verification -->
+<!-- Suggested image path: docs/images/sonarqube-server.png -->
 
 ## Docker Image Build and Push
 
@@ -206,7 +207,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 | GitHub | Source code management |
 | Jenkins | CI/CD automation |
 | Maven | Application build and packaging |
-| SonarQube | Static code-quality analysis |
+| SonarQube | Code-quality server configured; analysis pending |
 | Docker | Application containerization |
 | Docker Hub | Container image registry |
 | Kubernetes | Container deployment and service exposure |
@@ -219,7 +220,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 - Jenkins installation and pipeline configuration
 - GitHub source-code integration
 - Maven build automation
-- SonarQube integration and connectivity
+- SonarQube server setup and network connectivity (code analysis pending)
 - Docker image creation and registry operations
 - Kubernetes Deployments and Services
 - Amazon EKS cluster access and application deployment
@@ -234,7 +235,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 
 **Challenge:** Jenkins and SonarQube were deployed in separate VPC network environments, and the required network route was missing.
 
-**Resolution:** Used AWS network diagnostics to identify the missing route, added the route through the VPC peering connection, and tested connectivity from the Jenkins environment.
+**Resolution:** Used AWS network diagnostics to identify the missing route, added the route through the VPC peering connection, and tested connectivity from the Jenkins environment. SonarQube code analysis itself has not yet been executed.
 
 ### 2. Application-to-RDS connectivity
 
@@ -250,7 +251,7 @@ The Jenkins pipeline file in this repository contains the following delivery sta
 
 ## Project Outcome
 
-This project brings together a Spring Boot API, Jenkins-based build and deployment automation, Docker image publishing, Amazon EKS, and Amazon RDS. It provided practical experience with AWS infrastructure, CI/CD, containerization, Kubernetes, cloud networking, and troubleshooting.
+This project brings together a Spring Boot API, a successful Jenkins build-and-deployment pipeline, Docker image publishing, Amazon EKS, and Amazon RDS. A separate SonarQube server was provisioned and network connectivity was configured; running code analysis remains a future improvement. The project provided practical experience with AWS infrastructure, CI/CD, containerization, Kubernetes, cloud networking, and troubleshooting.
 
 ## Repository Structure
 
